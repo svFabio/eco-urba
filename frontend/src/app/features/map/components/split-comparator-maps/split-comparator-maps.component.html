@@ -1,0 +1,77 @@
+<div class="split-maps-grid" [class.single-view]="store.comparatorMode() === 'delta'">
+  <!-- Pane A (Left Map) -->
+  <div class="split-pane split-pane-left">
+    @if (store.comparatorMode() === 'dual') {
+      <div class="pane-badge-floating">
+        <span class="badge-title">Izquierda:</span>
+        <div class="year-selector-pills" role="group" aria-label="Año Izquierda">
+          <button
+            type="button"
+            class="year-pill"
+            [class.active]="store.comparatorYearA() === 2016"
+            (click)="store.setComparatorYearA(2016)"
+          >
+            2016
+          </button>
+          <button
+            type="button"
+            class="year-pill"
+            [class.active]="store.comparatorYearA() === 2020"
+            (click)="store.setComparatorYearA(2020)"
+          >
+            2020
+          </button>
+          <button
+            type="button"
+            class="year-pill"
+            [class.active]="store.comparatorYearA() === 2025"
+            (click)="store.setComparatorYearA(2025)"
+          >
+            2025
+          </button>
+        </div>
+        <span class="badge-val">{{ store.comparatorDelta().aVal }}</span>
+      </div>
+    } @else {
+      <div class="pane-badge-floating">
+        <span class="badge-title">Mapa de Cambio Diferencial (2016 → 2025)</span>
+      </div>
+    }
+    <div #mapAContainer class="split-map-element" id="comparator-map-a"></div>
+  </div>
+
+  <!-- Pane B (Right Map) -->
+  <div class="split-pane split-pane-right" [class.hidden]="store.comparatorMode() === 'delta'">
+    <div class="pane-badge-floating">
+      <span class="badge-title">Derecha:</span>
+      <div class="year-selector-pills" role="group" aria-label="Año Derecha">
+        <button
+          type="button"
+          class="year-pill"
+          [class.active]="store.comparatorYearB() === 2016"
+          (click)="store.setComparatorYearB(2016)"
+        >
+          2016
+        </button>
+        <button
+          type="button"
+          class="year-pill"
+          [class.active]="store.comparatorYearB() === 2020"
+          (click)="store.setComparatorYearB(2020)"
+        >
+          2020
+        </button>
+        <button
+          type="button"
+          class="year-pill"
+          [class.active]="store.comparatorYearB() === 2025"
+          (click)="store.setComparatorYearB(2025)"
+        >
+          2025
+        </button>
+      </div>
+      <span class="badge-val">{{ store.comparatorDelta().bVal }}</span>
+    </div>
+    <div #mapBContainer class="split-map-element" id="comparator-map-b"></div>
+  </div>
+</div>
