@@ -1,0 +1,127 @@
+.app-header {
+  height: 56px;
+  background: #ffffff;
+  border-bottom: 1px solid #eaecf0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  z-index: 1000;
+  position: relative;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      .brand-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: #09090b;
+      }
+
+      .brand-divider {
+        color: #d4d4d8;
+      }
+
+      .brand-city {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #71717a;
+      }
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+
+    .backend-health-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 9999px;
+      border: 1px solid #e4e4e7;
+      background: #fafafa;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #71717a;
+      transition: all 0.2s ease;
+
+      .health-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #a1a1aa;
+        flex-shrink: 0;
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      &.healthy {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+
+        .health-dot {
+          background: #16a34a;
+          box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
+        }
+      }
+    }
+
+    .mode-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 9999px;
+      padding: 2px;
+      gap: 2px;
+
+      .mode-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.28rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.25rem 0.6rem;
+        border-radius: 9999px;
+        background: transparent;
+        border: none;
+        color: #71717a;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        &:hover {
+          color: #18181b;
+        }
+
+        &.active {
+          background: #ffffff;
+          color: #09090b;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        &.mode-3d {
+          .mode-tag-beta {
+            font-size: 0.56rem;
+            font-weight: 700;
+            padding: 0.05rem 0.28rem;
+            border-radius: 3px;
+            background: rgba(2, 132, 199, 0.14);
+            color: #0284c7;
+          }
+        }
+      }
+    }
+  }
+}

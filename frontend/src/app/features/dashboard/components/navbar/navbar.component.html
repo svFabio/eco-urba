@@ -1,0 +1,46 @@
+<!-- Top Navigation Header (ElevenLabs Clean Style) -->
+<header class="app-header">
+  <div class="header-left">
+    <div class="brand-box">
+      <h1 class="brand-title">EcoUrba</h1>
+      <span class="brand-divider">/</span>
+      <span class="brand-city">Cochabamba</span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div
+      class="backend-health-badge"
+      [class.healthy]="store.backendHealthy()"
+      [title]="store.backendHealthy() ? 'Backend EcoUrba conectado y operativo' : 'Modo caché / esperando conexión con backend'"
+      [attr.aria-label]="store.backendHealthy() ? 'Estado API: Conectada' : 'Estado API: Sin conexión'"
+    >
+      <span class="health-dot" aria-hidden="true"></span>
+      <span class="health-label">{{ store.backendHealthy() ? 'API Activa' : 'API Offline' }}</span>
+    </div>
+
+    <div class="mode-toggle-group" role="group" aria-label="Modo de visualización del mapa">
+      <button
+        type="button"
+        class="mode-pill-btn"
+        [class.active]="store.mapMode() === '2d'"
+        [attr.aria-pressed]="store.mapMode() === '2d'"
+        (click)="setMapMode('2d')"
+        title="Vista cartográfica 2D activa (Motor Leaflet GIS)"
+      >
+        <span>2D</span>
+      </button>
+      <button
+        type="button"
+        class="mode-pill-btn mode-3d"
+        [class.active]="store.mapMode() === '3d'"
+        [attr.aria-pressed]="store.mapMode() === '3d'"
+        (click)="setMapMode('3d')"
+        title="Vista 3D WebGL con relieve topográfico (MapLibre GL: pitch 58°, terreno DEM NASA/Terrarium y extrusión de distritos)"
+      >
+        <span>3D</span>
+        <span class="mode-tag-beta">WebGL</span>
+      </button>
+    </div>
+  </div>
+</header>
