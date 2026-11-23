@@ -1,0 +1,548 @@
+<aside class="right-drawer" aria-label="Panel de Capas y Ficha Territorial">
+  <div class="drawer-header">
+    <div class="header-title-box">
+      @if (store.selectedDistrict(); as sel) {
+        <span class="district-pill">Distrito {{ sel.id }}</span>
+        <h2>{{ sel.name }}</h2>
+        <span class="zone-text">{{ sel.zone }}</span>
+      } @else {
+        <span class="district-pill">Territorio &amp; Capas</span>
+        <h2>Capas y Diagnóstico</h2>
+        <span class="zone-text">Cochabamba · Cercado</span>
+      }
+    </div>
+    <button type="button" class="btn-close-drawer" (click)="closeDrawer()" title="Cerrar panel lateral" aria-label="Cerrar panel lateral">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="drawer-content">
+    <!-- 1. Capas Territoriales y Satelitales (Checkboxes y Mapas Base) -->
+    <section class="drawer-section layer-control-section" aria-label="Capas Territoriales y Satelitales">
+      <div class="section-title-row">
+        <svg class="ui-icon-indicator" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+          <polyline points="2 17 12 22 22 17"/>
+          <polyline points="2 12 12 17 22 12"/>
+        </svg>
+        <h3>Capas Territoriales</h3>
+      </div>
+
+      <!-- Selector de Mapa Base -->
+      <div class="basemap-selector-box">
+        <span class="sub-label">Mapa Base:</span>
+        <div class="basemap-pills">
+          <button
+            type="button"
+            class="basemap-pill"
+            [class.active]="store.activeBasemap() === 'osm'"
+            (click)="setBasemap('osm')"
+          >
+            OSM Urbano
+          </button>
+          <button
+            type="button"
+            class="basemap-pill"
+            [class.active]="store.activeBasemap() === 'topo'"
+            (click)="setBasemap('topo')"
+          >
+            Relieve Esri
+          </button>
+          <button
+            type="button"
+            class="basemap-pill"
+            [class.active]="store.activeBasemap() === 'opentopo'"
+            (click)="setBasemap('opentopo')"
+          >
+            Curvas Nivel
+          </button>
+          <button
+            type="button"
+            class="basemap-pill"
+            [class.active]="store.activeBasemap() === 'clean'"
+            (click)="setBasemap('clean')"
+          >
+            Solo Cercado
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista de Checkboxes de Capas -->
+      <div class="layer-checkbox-list">
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().interventions"
+            (change)="toggleMapLayer('interventions')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Puntos de Inversión Sugeridos</span>
+            <span class="layer-tag ai">IA MÓNICA</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().greenAreas"
+            (change)="toggleMapLayer('greenAreas')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Cobertura Forestal y Parques</span>
+            <span class="layer-tag gamc">GAMC</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().schools"
+            (change)="toggleMapLayer('schools')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Escuelas y Colegios</span>
+            <span class="layer-tag info">Educación</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().hospitals"
+            (change)="toggleMapLayer('hospitals')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Hospitales y Centros de Salud</span>
+            <span class="layer-tag health">Salud</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().districts"
+            (change)="toggleMapLayer('districts')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Distritos y Estaciones MÓNICA</span>
+            <span class="layer-tag monica">15 Distritos</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().cota2750"
+            (change)="toggleMapLayer('cota2750')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Cota 2750 Parque Tunari</span>
+            <span class="layer-tag law">Ley 1262</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().radioUrbano"
+            (change)="toggleMapLayer('radioUrbano')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Límite Radio Urbano GAMC</span>
+            <span class="layer-tag gamc">WMS Oficial</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().lst2025"
+            (change)="toggleMapLayer('lst2025')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">NASA Térmico Píxel a Píxel (LST 2025)</span>
+            <span class="layer-tag nasa">Landsat</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().ndvi2025"
+            (change)="toggleMapLayer('ndvi2025')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">NASA Vegetación Píxel a Píxel (NDVI)</span>
+            <span class="layer-tag nasa">MODIS</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().hotspots"
+            (change)="toggleMapLayer('hotspots')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">NASA Hotspots Térmicos 2024</span>
+            <span class="layer-tag nasa">FIRMS</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().deltaLst"
+            (change)="toggleMapLayer('deltaLst')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Cambio Térmico 2016-2025 (Δ LST)</span>
+            <span class="layer-tag delta">Delta</span>
+          </span>
+        </label>
+
+        <label class="layer-checkbox-item">
+          <input
+            type="checkbox"
+            [checked]="store.layersVisible().deltaNdvi"
+            (change)="toggleMapLayer('deltaNdvi')"
+          />
+          <span class="custom-checkbox"></span>
+          <span class="layer-label">
+            <span class="layer-name">Cambio Vegetal 2016-2025 (Δ NDVI)</span>
+            <span class="layer-tag delta">Delta</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <div class="drawer-divider"></div>
+
+    <!-- 2. Ficha del Distrito y Sugerencias IA -->
+    @if (store.selectedDistrict(); as sel) {
+      <!-- Territorial Stats -->
+      <div class="stat-section">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Superficie Oficial</span>
+            <span class="stat-value">{{ sel.area_km2 != null ? sel.area_km2.toFixed(2) : '--' }} <small>km²</small></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Monitoreo Territorial</span>
+            @if (sel.has_fixed_sensor) {
+              <span class="badge badge-sensor">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.93 19.07a10 10 0 0 1 0-14.14M7.76 16.24a6 6 0 0 1 0-8.48M12 12h.01M16.24 7.76a6 6 0 0 1 0 8.48M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                Red MÓNICA
+              </span>
+            } @else {
+              <span class="badge badge-virtual">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="16" height="16" x="4" y="4" rx="2"/>
+                  <rect width="6" height="6" x="9" y="9" rx="1"/>
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+                </svg>
+                Sensado Virtual
+              </span>
+            }
+          </div>
+        </div>
+        @if (sel.station_name) {
+          <div class="sensor-info-banner">
+            <span class="sensor-info-label">Estación Fija:</span>
+            <span class="sensor-info-name">{{ sel.station_name }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Microclimate & NASA Indicators -->
+      @if (sel.microclimate; as mc) {
+        <div class="section-title">
+          <h3>Diagnóstico Microclimático</h3>
+        </div>
+
+        <div class="indicator-cards">
+          <!-- LST (Temperatura Superficial) -->
+          <div class="indicator-card">
+            <div class="indicator-header">
+              <span class="indicator-name">
+                <svg class="ui-icon-indicator" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+                </svg>
+                Temp. Superficial Terrestre (LST)
+                <span class="source-chip source-nasa">NASA</span>
+              </span>
+              <span class="indicator-val hot">{{ mc.surface_temp_c }} °C</span>
+            </div>
+            <small class="indicator-sub">Sensor satelital térmico (NASA EOSDIS · MODIS / Landsat)</small>
+          </div>
+
+          <!-- NDVI (Biomasa Vegetal) -->
+          <div class="indicator-card">
+            <div class="indicator-header">
+              <span class="indicator-name">
+                <svg class="ui-icon-indicator" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+                Cobertura Vegetal (NDVI)
+                <span class="source-chip source-nasa">NASA</span>
+              </span>
+              <span class="indicator-val green">{{ mc.ndvi_index.toFixed(2) }}</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill green" [style.width.%]="mc.ndvi_index * 100"></div>
+            </div>
+            <small class="indicator-sub">Índice espectral satelital (NASA EOSDIS · MODIS Terra)</small>
+          </div>
+
+          <!-- Cobertura Arbórea -->
+          <div class="indicator-card">
+            <div class="indicator-header">
+              <span class="indicator-name">
+                <svg class="ui-icon-indicator" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22v-7M9 12a4 4 0 0 1-.83-7.91A6 6 0 0 1 19.5 7 4 4 0 0 1 18 14.86M12 15a4 4 0 0 1-4-4c0-.38.05-.75.15-1.1"/>
+                </svg>
+                Cobertura Arbórea Urbana
+                <span class="source-chip source-gamc">Alcaldía (GAMC)</span>
+              </span>
+              <span class="indicator-val">{{ mc.tree_canopy_pct }} %</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill canopy" [style.width.%]="mc.tree_canopy_pct"></div>
+            </div>
+            <small class="indicator-sub">Catastro y censo forestal municipal (Alcaldía de Cochabamba · GAMC)</small>
+          </div>
+
+          <!-- Vulnerabilidad Térmica -->
+          <div class="indicator-card risk-card" [class]="mc.heat_island_risk.toLowerCase()">
+            <div class="indicator-header">
+              <span class="indicator-name">
+                <svg class="ui-icon-indicator" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3.5z"/>
+                </svg>
+                Riesgo Isla de Calor
+              </span>
+              <span class="risk-badge" [class]="mc.heat_island_risk.toLowerCase()">{{ mc.heat_island_risk }}</span>
+            </div>
+          </div>
+
+          <!-- Hotspot Térmico Satelital 2024 (NASA) -->
+          @if (mc.hotspot_2024_pct !== null && mc.hotspot_2024_pct !== undefined) {
+            <div class="indicator-card">
+              <div class="indicator-header">
+                <span class="indicator-name">
+                  <svg class="ui-icon-indicator" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m4.93 4.93 4.24 4.24"/>
+                    <path d="m14.83 9.17 4.24-4.24"/>
+                    <path d="m14.83 14.83 4.24 4.24"/>
+                    <path d="m9.17 14.83-4.24 4.24"/>
+                    <circle cx="12" cy="12" r="4"/>
+                  </svg>
+                  Hotspot Térmico Crítico (2024)
+                </span>
+                <span class="indicator-val" [class.hot]="mc.hotspot_2024_pct > 15">{{ mc.hotspot_2024_pct }} %</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" [class.hot]="mc.hotspot_2024_pct > 15" [style.width.%]="mc.hotspot_2024_pct"></div>
+              </div>
+              <small class="indicator-sub">
+                Superficie en estrés térmico severo: <strong>{{ mc.hotspot_2024_km2 }} km²</strong> (NASA)
+              </small>
+            </div>
+          }
+
+          <!-- Acción de Mitigación -->
+          <div class="action-card">
+            <span class="action-tag">Estrategia de Resiliencia Municipal</span>
+            <p class="action-text">{{ mc.resilience_action }}</p>
+          </div>
+        </div>
+      }
+
+      <!-- NASA Earth System Trend Detective Card -->
+      @if (store.trendLoading()) {
+        <div class="loading-spinner">Analizando serie temporal NASA...</div>
+      } @else if (store.trend(); as tr) {
+        <div class="trend-card">
+          <div class="trend-header">
+            <div class="trend-title-box">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                <path d="M2 12h20"/>
+              </svg>
+              <h4>NASA Trend Detective ({{ getInitialYear(tr) }}–{{ getEndYear(tr) }})</h4>
+            </div>
+            <span class="trend-fusion-badge">{{ tr.sensor_fusion_type }}</span>
+          </div>
+
+          <div class="trend-metrics-grid">
+            <div class="trend-metric-item">
+              <span class="m-label">Tasa Térmica</span>
+              <span class="m-val" [class.hot]="tr.warming_rate_c_per_decade > 1.0" [class.cool]="tr.warming_rate_c_per_decade < 0">
+                {{ formatWarmingRate(tr.warming_rate_c_per_decade) }}°C <small>/década</small>
+              </span>
+            </div>
+            <div class="trend-metric-item">
+              <span class="m-label">Variación Vegetal</span>
+              <span class="m-val" [class.down]="tr.ndvi_change_pct < 0">
+                {{ tr.ndvi_change_pct > 0 ? '+' : '' }}{{ tr.ndvi_change_pct }}%
+              </span>
+            </div>
+            <div class="trend-metric-item">
+              <span class="m-label">Significancia</span>
+              <span class="m-val" [class.sig]="tr.is_significant">
+                p={{ tr.p_value }} ({{ tr.is_significant ? 'p < 0.05' : 'estable' }})
+              </span>
+            </div>
+          </div>
+
+          <!-- Mini Timeline Sparkline Bar Chart -->
+          <div class="trend-sparkline-box">
+            <div class="sparkline-labels">
+              <span>{{ getInitialYear(tr) }}: {{ tr.baseline_temp_c }}°C</span>
+              <span>{{ getEndYear(tr) }}: {{ tr.current_temp_c }}°C</span>
+            </div>
+            <div class="sparkline-bar-chart">
+              @for (pt of tr.history; track pt.year) {
+                <div class="spark-col" [title]="pt.year + ': ' + pt.surface_temp_c + '°C | NDVI ' + pt.ndvi_index">
+                  <div
+                    class="spark-bar"
+                    [style.height.%]="getSparkHeightPct(pt.surface_temp_c)"
+                  ></div>
+                  <span class="spark-yr">{{ pt.year.toString().slice(2) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <p class="trend-diagnosis-text">{{ tr.earth_system_diagnosis }}</p>
+        </div>
+      }
+
+      @if (!store.suggestion()) {
+        <div class="ai-action-card">
+          <div class="action-header">
+            <div class="action-icon-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+              </svg>
+            </div>
+            <div class="action-title-box">
+              <h4>Planificador de Inversión IA</h4>
+              <p>Detectá puntos óptimos de reforestación o salud según pendiente y radiación solar.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-generate-ai"
+            [disabled]="store.suggestionLoading()"
+            (click)="generateSuggestions()"
+          >
+            @if (store.suggestionLoading()) {
+              <span class="btn-spinner"></span>
+              <span>Consultando IA y telemetría...</span>
+            } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              <span>Sugerir Puntos de Inversión</span>
+            }
+          </button>
+        </div>
+      } @else {
+        <div class="suggestion-card">
+          <div class="suggestion-header">
+            <div class="header-title-row">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+              </svg>
+              <h4>Sugerencia de Intervención</h4>
+            </div>
+            <button type="button" class="btn-close-subtle" (click)="clearInterventions()" title="Ocultar puntos del mapa">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <p>{{ store.suggestion()!.suggestion_text }}</p>
+          <div class="available-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21 10-9-5-9 5 9 5 9-5z"/>
+              <path d="m3 14 9 5 9-5"/>
+            </svg>
+            <small>{{ store.suggestion()!.available_areas_hint }}</small>
+          </div>
+
+          @if (store.suggestion()!.candidate_interventions && store.suggestion()!.candidate_interventions!.length > 0) {
+            <div class="intervention-list-section">
+              <span class="intervention-section-title">Puntos Óptimos de Inversión (Topografía NASA):</span>
+              @for (pt of store.suggestion()!.candidate_interventions; track pt.id) {
+                <div class="intervention-mini-card" [class.tree]="pt.type === 'tree_planting'" [class.health]="pt.type === 'health_center'" [class.park]="pt.type === 'pocket_park'">
+                  <div class="mini-card-top">
+                    <span class="mini-card-type">{{ pt.type === 'tree_planting' ? 'Reforestación' : (pt.type === 'health_center' ? 'Centro de Salud' : 'Parque') }}</span>
+                    <span class="mini-card-slope" [class.steep]="pt.slope_pct > 15">{{ pt.slope_pct }}% pend.</span>
+                  </div>
+                  <span class="mini-card-title">{{ pt.title }}</span>
+                  <p class="mini-card-reason">{{ pt.reason }}</p>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="card-footer-actions">
+            <button type="button" class="btn-subtle" (click)="generateSuggestions(true)" [disabled]="store.suggestionLoading()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 21h5v-5"/>
+              </svg>
+              <span>Recalcular con IA</span>
+            </button>
+            <button type="button" class="btn-subtle danger" (click)="clearInterventions()">
+              <span>Ocultar marcadores</span>
+            </button>
+          </div>
+        </div>
+      }
+
+      <button type="button" class="btn-reset-view" (click)="clearSelection()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 19-7-7 7-7"/>
+          <path d="M19 12H5"/>
+        </svg>
+        <span>Restablecer distrito</span>
+      </button>
+    } @else {
+      <!-- Guía cuando no hay distrito seleccionado -->
+      <div class="district-unselected-box">
+        <div class="unselected-icon-pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <h4>Seleccioná un Distrito</h4>
+        <p>Hacé clic en cualquier distrito del mapa o en el ranking para ver su diagnóstico térmico, serie temporal NASA y recomendaciones de IA municipal.</p>
+      </div>
+    }
+  </div>
+</aside>
