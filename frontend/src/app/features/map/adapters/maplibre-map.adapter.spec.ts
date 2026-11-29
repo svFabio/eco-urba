@@ -263,12 +263,16 @@ describe('MapLibreMapAdapter', () => {
     expect(mockSources.get('pois-school')?.setData).toHaveBeenCalled();
     expect(mockMarkerInstances.length).toBe(2); // 1 district label + 1 intervention marker
 
-    // Hover draped district fill -> sets GPU hover state
+    // Hover draped district fill -> sets GPU hover state & lifts district overlay
     const moveHandlers = mockHandlers.get('mousemove:layer-districts-fill') ?? [];
     moveHandlers[0]({ features: [{ properties: { id: 5, name: 'Distrito 5' } }], lngLat: { lng: -66.15, lat: -17.41 } });
     expect(mockMapInstance.setFeatureState).toHaveBeenCalledWith(
       { source: 'districts', id: 5 },
       { hover: true },
+    );
+    expect(mockMapInstance.setFilter).toHaveBeenCalledWith(
+      'layer-districts-hover-lift',
+      ['in', ['get', 'id'], ['literal', [5]]],
     );
 
     // Click draped district fill -> forwards ID
@@ -285,11 +289,14 @@ describe('MapLibreMapAdapter', () => {
     );
     expect(mockMapInstance.fitBounds).toHaveBeenCalled();
 
-    // Toggling districts visibility toggles fill, outline casing, outline & centroids
+    // Toggling districts visibility toggles fill, outline casing, outline, lift layers & centroids
     adapter.setLayersVisibility({ ...DEFAULT_LAYERS, districts: false });
     expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-districts-fill', 'visibility', 'none');
     expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-districts-outline-casing', 'visibility', 'none');
     expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-districts-outline', 'visibility', 'none');
+    expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-districts-hover-shadow', 'visibility', 'none');
+    expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-districts-hover-lift', 'visibility', 'none');
+    expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-districts-hover-outline', 'visibility', 'none');
     expect(mockMapInstance.setLayoutProperty).toHaveBeenCalledWith('layer-district-centroids', 'visibility', 'none');
 
     adapter.updateMetric('vegetation');

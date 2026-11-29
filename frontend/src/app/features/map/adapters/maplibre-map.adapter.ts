@@ -505,6 +505,54 @@ export class MapLibreMapAdapter implements IMapEngine {
             'line-opacity': 0.96,
           },
         },
+        // Subtle viewport-space lift + ground shadow for hovered/selected district (draped cleanly over mountain terrain)
+        {
+          id: 'layer-districts-hover-shadow',
+          type: 'fill',
+          source: 'districts',
+          filter: ['==', ['get', 'id'], -1],
+          layout: { visibility: this.layerVisibilityMap.districts ? 'visible' : 'none' },
+          paint: {
+            'fill-color': '#09090b',
+            'fill-opacity': 0.28,
+            'fill-translate': [5, 7],
+            'fill-translate-anchor': 'viewport',
+            'fill-translate-transition': { duration: 180, delay: 0 },
+          },
+        },
+        {
+          id: 'layer-districts-hover-lift',
+          type: 'fill',
+          source: 'districts',
+          filter: ['==', ['get', 'id'], -1],
+          layout: { visibility: this.layerVisibilityMap.districts ? 'visible' : 'none' },
+          paint: {
+            'fill-color': ['get', 'fillColor'],
+            'fill-opacity': 0.84,
+            'fill-translate': [0, -7],
+            'fill-translate-anchor': 'viewport',
+            'fill-translate-transition': { duration: 180, delay: 0 },
+          },
+        },
+        {
+          id: 'layer-districts-hover-outline',
+          type: 'line',
+          source: 'districts',
+          filter: ['==', ['get', 'id'], -1],
+          layout: {
+            visibility: this.layerVisibilityMap.districts ? 'visible' : 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': '#fef08a',
+            'line-width': 2.5,
+            'line-opacity': 0.96,
+            'line-translate': [0, -7],
+            'line-translate-anchor': 'viewport',
+            'line-translate-transition': { duration: 180, delay: 0 },
+          },
+        },
         {
           id: 'layer-cota2750',
           type: 'line',
@@ -615,6 +663,7 @@ export class MapLibreMapAdapter implements IMapEngine {
           this.hoveredDistrictId = districtId;
           setDistrictHoverState(districtId, true);
         }
+        this.syncDistrictLiftLayers();
 
         const name = String(feature.properties?.['name'] ?? `Distrito ${districtId}`);
         const zone = String(feature.properties?.['zone'] ?? '');
@@ -640,6 +689,7 @@ export class MapLibreMapAdapter implements IMapEngine {
       if (this.hoveredDistrictId !== null) {
         setDistrictHoverState(this.hoveredDistrictId, false);
         this.hoveredDistrictId = null;
+        this.syncDistrictLiftLayers();
       }
       this.hoverPopup?.remove();
     };
@@ -651,12 +701,14 @@ export class MapLibreMapAdapter implements IMapEngine {
       }
     };
 
-    // Hover & click across terrain-draped district fills and centroid markers
-    map.on('mousemove', 'layer-districts-fill', handleDistrictMouseMove);
-    map.on('mouseleave', 'layer-districts-fill', handleDistrictMouseLeave);
-    map.on('click', 'layer-districts-fill', (e: MapLayerMouseEvent) => {
-      handleDistrictSelect(e.features?.[0]?.properties?.['id']);
-    });
+    // Hover & click across terrain-draped district fills, lifted overlay, and centroid markers
+    for (const districtLayerId of ['layer-districts-fill', 'layer-districts-hover-lift'] as const) {
+      map.on('mousemove', districtLayerId, handleDistrictMouseMove);
+      map.on('mouseleave', districtLayerId, handleDistrictMouseLeave);
+      map.on('click', districtLayerId, (e: MapLayerMouseEvent) => {
+        handleDistrictSelect(e.features?.[0]?.properties?.['id']);
+      });
+    }
 
     map.on('click', 'layer-district-centroids', (e: MapLayerMouseEvent) => {
       handleDistrictSelect(e.features?.[0]?.properties?.['id']);
@@ -708,6 +760,7 @@ export class MapLibreMapAdapter implements IMapEngine {
     this.renderInterventionMarkers();
     this.applyLayerLayoutVisibility(this.layerVisibilityMap);
     this.syncSelectedFeatureState();
+    this.syncDistrictLiftLayers();
   }
 
   /**
@@ -1149,6 +1202,15 @@ export class MapLibreMapAdapter implements IMapEngine {
     this.map.setLayoutProperty('layer-districts-fill', 'visibility', vis(layers.districts));
     this.map.setLayoutProperty('layer-districts-outline-casing', 'visibility', vis(layers.districts));
     this.map.setLayoutProperty('layer-districts-outline', 'visibility', vis(layers.districts));
+    for (const liftLayerId of [
+      'layer-districts-hover-shadow',
+      'layer-districts-hover-lift',
+      'layer-districts-hover-outline',
+    ] as const) {
+      if (this.map.getLayer(liftLayerId)) {
+        this.map.setLayoutProperty(liftLayerId, 'visibility', vis(layers.districts));
+      }
+    }
     this.map.setLayoutProperty('layer-district-centroids', 'visibility', vis(layers.districts));
     this.map.setLayoutProperty('layer-cota2750', 'visibility', vis(layers.cota2750));
     this.map.setLayoutProperty('layer-gamc-wms', 'visibility', vis(layers.radioUrbano));
@@ -1184,6 +1246,7 @@ export class MapLibreMapAdapter implements IMapEngine {
         { selected: true },
       );
     }
+    this.syncDistrictLiftLayers();
 
     if (!district) {
       const bounds = this.cachedGeoJson
@@ -1240,6 +1303,33 @@ export class MapLibreMapAdapter implements IMapEngine {
         duration: 700,
         essential: true,
       });
+    }
+  }
+
+  private syncDistrictLiftLayers(): void {
+    if (!this.map || !this.styleLoaded) {
+      return;
+    }
+    const activeIds = Array.from(
+      new Set(
+        [this.activeDistrictId, this.hoveredDistrictId].filter(
+          (id): id is number => id !== null && Number.isFinite(id),
+        ),
+      ),
+    );
+    const filterExpr =
+      activeIds.length === 0
+        ? (['==', ['get', 'id'], -1] as const)
+        : (['in', ['get', 'id'], ['literal', activeIds]] as const);
+
+    for (const layerId of [
+      'layer-districts-hover-shadow',
+      'layer-districts-hover-lift',
+      'layer-districts-hover-outline',
+    ] as const) {
+      if (this.map.getLayer(layerId)) {
+        this.map.setFilter(layerId, filterExpr as never);
+      }
     }
   }
 
