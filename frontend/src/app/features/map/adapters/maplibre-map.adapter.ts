@@ -424,44 +424,85 @@ export class MapLibreMapAdapter implements IMapEngine {
           paint: { 'raster-opacity': 0.4 },
         },
         {
-          id: 'layer-districts-extrusion',
-          type: 'fill-extrusion',
+          id: 'layer-districts-fill',
+          type: 'fill',
           source: 'districts',
           layout: { visibility: this.layerVisibilityMap.districts ? 'visible' : 'none' },
           paint: {
-            'fill-extrusion-color': ['get', 'fillColor'],
-            'fill-extrusion-height': [
+            'fill-color': ['get', 'fillColor'],
+            'fill-opacity': [
               'case',
               ['boolean', ['feature-state', 'selected'], false],
-              ['+', ['get', 'extrusionHeight'], 170],
-              ['get', 'extrusionHeight'],
+              0.8,
+              ['boolean', ['feature-state', 'hover'], false],
+              0.72,
+              0.5,
             ],
-            'fill-extrusion-base': 0,
-            'fill-extrusion-opacity': 0.78,
-            'fill-extrusion-vertical-gradient': true,
-            'fill-extrusion-height-transition': { duration: 320, delay: 0 },
-            'fill-extrusion-color-transition': { duration: 250, delay: 0 },
+            'fill-color-transition': { duration: 220, delay: 0 },
+            'fill-opacity-transition': { duration: 180, delay: 0 },
+          },
+        },
+        {
+          id: 'layer-districts-outline-casing',
+          type: 'line',
+          source: 'districts',
+          layout: {
+            visibility: this.layerVisibilityMap.districts ? 'visible' : 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': [
+              'case',
+              ['boolean', ['feature-state', 'selected'], false],
+              '#09090b',
+              '#0f172a',
+            ],
+            'line-width': [
+              'case',
+              ['boolean', ['feature-state', 'selected'], false],
+              5.2,
+              ['boolean', ['feature-state', 'hover'], false],
+              4.2,
+              2.6,
+            ],
+            'line-opacity': [
+              'case',
+              ['boolean', ['feature-state', 'selected'], false],
+              0.96,
+              ['boolean', ['feature-state', 'hover'], false],
+              0.9,
+              0.5,
+            ],
           },
         },
         {
           id: 'layer-districts-outline',
           type: 'line',
           source: 'districts',
-          layout: { visibility: this.layerVisibilityMap.districts ? 'visible' : 'none' },
+          layout: {
+            visibility: this.layerVisibilityMap.districts ? 'visible' : 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
           paint: {
             'line-color': [
               'case',
               ['boolean', ['feature-state', 'selected'], false],
-              '#0f172a',
+              '#ffffff',
+              ['boolean', ['feature-state', 'hover'], false],
+              '#fef08a',
               '#ffffff',
             ],
             'line-width': [
               'case',
               ['boolean', ['feature-state', 'selected'], false],
-              3.5,
+              2.6,
+              ['boolean', ['feature-state', 'hover'], false],
+              2.2,
               1.4,
             ],
-            'line-opacity': 0.92,
+            'line-opacity': 0.96,
           },
         },
         {
@@ -556,8 +597,11 @@ export class MapLibreMapAdapter implements IMapEngine {
       offset: 10,
     });
 
-    // District 3D extrusion hover & click (rebuild popup HTML only when hovered district changes)
-    map.on('mousemove', 'layer-districts-extrusion', (e: MapLayerMouseEvent) => {
+    const setDistrictHoverState = (id: number, hover: boolean) => {
+      map.setFeatureState({ source: 'districts', id }, { hover });
+    };
+
+    const handleDistrictMouseMove = (e: MapLayerMouseEvent) => {
       const feature = e.features?.[0];
       if (!feature) return;
 
@@ -565,11 +609,11 @@ export class MapLibreMapAdapter implements IMapEngine {
       if (this.hoveredDistrictId !== districtId) {
         map.getCanvas().style.cursor = 'pointer';
         if (this.hoveredDistrictId !== null) {
-          map.setFeatureState({ source: 'districts', id: this.hoveredDistrictId }, { hover: false });
+          setDistrictHoverState(this.hoveredDistrictId, false);
         }
         if (Number.isFinite(districtId)) {
           this.hoveredDistrictId = districtId;
-          map.setFeatureState({ source: 'districts', id: districtId }, { hover: true });
+          setDistrictHoverState(districtId, true);
         }
 
         const name = String(feature.properties?.['name'] ?? `Distrito ${districtId}`);
@@ -589,16 +633,16 @@ export class MapLibreMapAdapter implements IMapEngine {
       } else {
         this.hoverPopup?.setLngLat(e.lngLat);
       }
-    });
+    };
 
-    map.on('mouseleave', 'layer-districts-extrusion', () => {
+    const handleDistrictMouseLeave = () => {
       map.getCanvas().style.cursor = '';
       if (this.hoveredDistrictId !== null) {
-        map.setFeatureState({ source: 'districts', id: this.hoveredDistrictId }, { hover: false });
+        setDistrictHoverState(this.hoveredDistrictId, false);
         this.hoveredDistrictId = null;
       }
       this.hoverPopup?.remove();
-    });
+    };
 
     const handleDistrictSelect = (districtIdRaw: unknown) => {
       const districtId = Number(districtIdRaw);
@@ -607,7 +651,10 @@ export class MapLibreMapAdapter implements IMapEngine {
       }
     };
 
-    map.on('click', 'layer-districts-extrusion', (e: MapLayerMouseEvent) => {
+    // Hover & click across terrain-draped district fills and centroid markers
+    map.on('mousemove', 'layer-districts-fill', handleDistrictMouseMove);
+    map.on('mouseleave', 'layer-districts-fill', handleDistrictMouseLeave);
+    map.on('click', 'layer-districts-fill', (e: MapLayerMouseEvent) => {
       handleDistrictSelect(e.features?.[0]?.properties?.['id']);
     });
 
@@ -751,7 +798,7 @@ export class MapLibreMapAdapter implements IMapEngine {
               layout: { visibility: this.layerVisibilityMap[def.layerKey] ? 'visible' : 'none' },
               paint: { 'raster-opacity': def.opacity },
             },
-            'layer-districts-extrusion', // insert below extrusion layers
+            'layer-districts-fill', // insert below draped district fill & outline layers
           );
         } catch (err) {
           console.warn(`[MapLibreMapAdapter] Could not add raster layer ${def.layerId}:`, err);
@@ -898,7 +945,7 @@ export class MapLibreMapAdapter implements IMapEngine {
       if (bounds) {
         this.hasFittedInitialBounds = true;
         this.map.fitBounds(bounds, {
-          padding: { top: 45, bottom: 45, left: 45, right: 45 },
+          padding: { top: 24, bottom: 24, left: 24, right: 24 },
           pitch: this.currentMode === '3d' ? DEFAULT_PITCH_3D : 0,
           bearing: this.currentMode === '3d' ? DEFAULT_BEARING_3D : 0,
           duration: 680,
@@ -1099,7 +1146,8 @@ export class MapLibreMapAdapter implements IMapEngine {
 
     const vis = (flag: boolean) => (flag ? 'visible' : 'none');
 
-    this.map.setLayoutProperty('layer-districts-extrusion', 'visibility', vis(layers.districts));
+    this.map.setLayoutProperty('layer-districts-fill', 'visibility', vis(layers.districts));
+    this.map.setLayoutProperty('layer-districts-outline-casing', 'visibility', vis(layers.districts));
     this.map.setLayoutProperty('layer-districts-outline', 'visibility', vis(layers.districts));
     this.map.setLayoutProperty('layer-district-centroids', 'visibility', vis(layers.districts));
     this.map.setLayoutProperty('layer-cota2750', 'visibility', vis(layers.cota2750));
@@ -1137,9 +1185,6 @@ export class MapLibreMapAdapter implements IMapEngine {
       );
     }
 
-    // GPU expression on `layer-districts-extrusion` applies the +170m boost via feature-state
-    // so district selection never blocks camera flight with GeoJSON re-tessellation.
-
     if (!district) {
       const bounds = this.cachedGeoJson
         ? this.computeGeoJsonBounds(this.cachedGeoJson.features)
@@ -1147,7 +1192,7 @@ export class MapLibreMapAdapter implements IMapEngine {
 
       if (bounds) {
         this.map.fitBounds(bounds, {
-          padding: { top: 45, bottom: 45, left: 45, right: 45 },
+          padding: { top: 24, bottom: 24, left: 24, right: 24 },
           pitch: this.currentMode === '3d' ? DEFAULT_PITCH_3D : 0,
           bearing: this.currentMode === '3d' ? DEFAULT_BEARING_3D : 0,
           duration: 650,
@@ -1203,10 +1248,8 @@ export class MapLibreMapAdapter implements IMapEngine {
       return;
     }
     for (const d of this.cachedDistricts) {
-      this.map.setFeatureState(
-        { source: 'districts', id: d.id },
-        { selected: d.id === this.activeDistrictId },
-      );
+      const selected = d.id === this.activeDistrictId;
+      this.map.setFeatureState({ source: 'districts', id: d.id }, { selected });
     }
   }
 
